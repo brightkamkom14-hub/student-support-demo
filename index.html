@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ระบบช่วยเหลือผู้เรียนรายบุคคล (เว็บตัวอย่าง)</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f6f5;--card:#fff;--tx:#1d2a26;--mu:#5d6b66;--bd:#dbe3df;--pr:#0f766e;--prt:#fff;--soft:#e3f2ef;--wa:#b45309;--wab:#fef3c7;--ok:#15803d;--bad:#b91c1c;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111917;--card:#1a2522;--tx:#e6efec;--mu:#9bada7;--bd:#2f3f3a;--pr:#2dd4bf;--prt:#042f2a;--soft:#18332f;--wa:#fcd34d;--wab:#3a2e0b;--ok:#4ade80;--bad:#f87171}}
+:root[data-theme="dark"]{--bg:#111917;--card:#1a2522;--tx:#e6efec;--mu:#9bada7;--bd:#2f3f3a;--pr:#2dd4bf;--prt:#042f2a;--soft:#18332f;--wa:#fcd34d;--wab:#3a2e0b;--ok:#4ade80;--bad:#f87171}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:'Noto Sans Thai',system-ui,-apple-system,'Segoe UI',sans-serif;line-height:1.6;font-size:15px}
+.wrap{max-width:1050px;margin:0 auto;padding:12px}
+.banner{background:var(--wab);color:var(--wa);padding:8px 12px;border-radius:10px;font-size:13px;display:flex;gap:8px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+h1{font-size:19px;margin:14px 0 2px}h2{font-size:17px;margin:0 0 10px}h3{font-size:15px;margin:14px 0 6px}
+.sub{color:var(--mu);font-size:13px;margin:0 0 10px}
+nav{display:flex;gap:6px;overflow-x:auto;padding:6px 0 10px;position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);z-index:5}
+nav button{white-space:nowrap;border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:8px 14px;border-radius:999px;font:inherit;cursor:pointer}
+nav button.on{background:var(--pr);color:var(--prt);border-color:var(--pr);font-weight:600}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:12px}
+.grid{display:grid;gap:12px}.g4{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}.g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.stat{text-align:center}.stat b{display:block;font-size:28px;color:var(--pr)}.stat span{font-size:13px;color:var(--mu)}
+label{display:block;font-size:13px;color:var(--mu);margin:8px 0 3px}
+input,select,textarea{width:100%;font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:8px}
+textarea{min-height:70px;resize:vertical}
+button.b{background:var(--pr);color:var(--prt);border:0;border-radius:8px;padding:8px 14px;font:inherit;font-weight:600;cursor:pointer}
+button.o{background:transparent;color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:6px 12px;font:inherit;cursor:pointer}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tag{display:inline-block;font-size:12px;padding:2px 9px;border-radius:999px;background:var(--soft);color:var(--pr);font-weight:600}
+.tag.w{background:var(--wab);color:var(--wa)}.tag.k{background:#dcfce7;color:#166534}
+.item{border:1px solid var(--bd);border-radius:10px;padding:10px;margin-bottom:8px;cursor:pointer;background:var(--card)}
+.item.on{border-color:var(--pr);box-shadow:0 0 0 2px var(--soft)}
+.bar{height:9px;background:var(--bd);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--pr)}
+pre{white-space:pre-wrap;word-break:break-word;background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:12px;font:13px/1.65 'Noto Sans Thai',monospace;max-height:420px;overflow:auto;margin:0}
+.fact{border-left:4px solid var(--pr);padding-left:10px}.obs{border-left:4px solid var(--wa);padding-left:10px}
+.tbl{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--bd)}th{color:var(--mu);font-weight:600}
+.guide{background:var(--soft);border-radius:10px;padding:10px 12px;font-size:13px}
+@media print{nav,.banner,button,.guide,.sub{display:none!important}body{background:#fff;color:#000}.card{break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="banner"><span>เว็บตัวอย่างเพื่อการสาธิต ข้อมูลทั้งหมดเป็นข้อมูลสมมติ และเก็บไว้ในเบราว์เซอร์ของท่านเท่านั้น</span><button class="o" onclick="resetDemo()">รีเซ็ตข้อมูลตัวอย่าง</button></div>
+<h1>ระบบช่วยเหลือผู้เรียนรายบุคคลด้วยคำสั่ง AI</h1>
+<p class="sub">ครูบันทึกข้อมูล สร้าง Prompt คัดลอกไปใช้กับ AI ที่เลือกเอง แล้วนำผลมาทำแผนช่วยเหลือและติดตามผล (ไม่เชื่อมต่อ AI API)</p>
+<nav id="nav"></nav>
+<main id="main"></main>
+</div>
+<script>
+var TYPES={
+'ขาดเรียนต่อเนื่อง':['สาเหตุที่เป็นไปได้ของการขาดเรียนและหยุดติดต่อ','วิธีติดต่อและสร้างความไว้วางใจกับผู้เรียน','รูปแบบการเรียนที่ยืดหยุ่นให้เหมาะกับสถานการณ์'],
+'ขาดแรงจูงใจ':['ปัจจัยที่ทำให้ขาดแรงจูงใจ','กิจกรรมที่เชื่อมกับความสนใจหรืออาชีพของผู้เรียน','เป้าหมายระยะสั้นที่ทำได้จริง'],
+'ปัญหาการอ่านและเขียน':['ระดับทักษะการอ่านเขียนที่ควรประเมินเพิ่ม','กิจกรรมฝึกทักษะที่ใช้เวลาไม่นาน','สื่อหรือวิธีสอนที่เหมาะกับผู้เรียนวัยผู้ใหญ่หรือวัยรุ่น'],
+'ภาระครอบครัวหรือการทำงาน':['ช่วงเวลาที่ผู้เรียนว่างเรียนได้จริง','การจัดการเรียนแบบยืดหยุ่นหรือเรียนนอกเวลา','หน่วยงานหรือทุนที่อาจช่วยลดภาระได้'],
+'ข้อจำกัดด้านเทคโนโลยี':['ทางเลือกการเรียนเมื่อไม่มีอุปกรณ์หรืออินเทอร์เน็ต','ใบงานหรือสื่อแบบออฟไลน์','การฝึกทักษะดิจิทัลพื้นฐานแบบค่อยเป็นค่อยไป']};
+var STAT=['กำลังช่วยเหลือ','ติดตามต่อเนื่อง','กลับมามีส่วนร่วมแล้ว'];
+var FIELDS=[['level','ระดับการศึกษา'],['problemType','ประเภทปัญหา'],['attendance','ประวัติการเข้าเรียน'],['grade','ผลการเรียน'],['work','ภาระการทำงาน'],['family','สภาพครอบครัว'],['notes','ข้อสังเกตของครู']];
+function seed(){return {sel:'s1',students:[
+{id:'s1',code:'ผู้เรียน ก.',age:17,level:'ม.ต้น',status:'กำลังช่วยเหลือ',problemType:'ขาดเรียนต่อเนื่อง',attendance:'ขาดเรียนติดต่อกัน 5 สัปดาห์ ติดต่อทางโทรศัพท์ไม่ได้',grade:'ผลสอบกลางภาคต่ำกว่าเกณฑ์ 2 วิชา',work:'รับจ้างก่อสร้างช่วงวันธรรมดา',family:'อาศัยกับย่า รายได้ครอบครัวไม่แน่นอน',notes:'ก่อนหน้านี้เข้าร่วมกิจกรรมสม่ำเสมอ ดูเกรงใจครูเมื่อเอ่ยถึงการเรียน',plans:[{problem:'ขาดเรียนต่อเนื่อง',cause:'ต้องทำงานวันธรรมดา',goal:'กลับมาเรียนอย่างน้อยเดือนละ 3 ครั้ง',act:'เยี่ยมบ้าน และจัดกลุ่มเรียนวันเสาร์',owner:'ครูประจำกลุ่ม',period:'3 เดือน',kpi:'เข้าเรียนไม่น้อยกว่า 70%',progress:35}]},
+{id:'s2',code:'ผู้เรียน ข.',age:24,level:'ม.ปลาย',status:'ติดตามต่อเนื่อง',problemType:'ปัญหาการอ่านและเขียน',attendance:'เข้าเรียนสม่ำเสมอ',grade:'อ่านข้อความยาวได้ช้า เขียนสะกดผิดบ่อย',work:'ค้าขายตลาดนัดตอนเย็น',family:'เลี้ยงลูกเล็ก 1 คน',notes:'ตั้งใจดี แต่ไม่กล้าถามในห้อง',plans:[{problem:'ทักษะการอ่านเขียน',cause:'ขาดการฝึกต่อเนื่อง',goal:'อ่านและสรุปบทความสั้นได้',act:'ฝึกอ่านวันละ 10 นาที พร้อมครูคู่เรียน',owner:'ครูผู้สอน',period:'2 เดือน',kpi:'สรุปบทความ 5 เรื่อง',progress:60}]},
+{id:'s3',code:'ผู้เรียน ค.',age:19,level:'ประถม',status:'กลับมามีส่วนร่วมแล้ว',problemType:'ข้อจำกัดด้านเทคโนโลยี',attendance:'ขาดบ่อยช่วงเรียนออนไลน์',grade:'',work:'ช่วยงานเกษตรที่บ้าน',family:'อยู่หมู่บ้านสัญญาณอินเทอร์เน็ตอ่อน',notes:'เมื่อได้ใบงานแบบกระดาษ ส่งงานครบทุกครั้ง',plans:[{problem:'เข้าถึงสื่อไม่ได้',cause:'ไม่มีอินเทอร์เน็ต',goal:'ส่งงานครบตามกำหนด',act:'ใช้ใบงานออฟไลน์ รับส่งทุกสัปดาห์',owner:'ครูประจำกลุ่ม',period:'2 เดือน',kpi:'ส่งงานครบ 100%',progress:100}]}]}}
+var S,view='dash';
+try{S=JSON.parse(localStorage.getItem('demo-support-v1'))}catch(e){}
+if(!S||!S.students)S=seed();
+function save(){try{localStorage.setItem('demo-support-v1',JSON.stringify(S))}catch(e){}}
+function esc(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function cur(){return S.students.find(function(s){return s.id===S.sel})||S.students[0]}
+function avg(s){return s.plans.length?Math.round(s.plans.reduce(function(a,p){return a+Number(p.progress||0)},0)/s.plans.length):0}
+function resetDemo(){if(confirm('รีเซ็ตเป็นข้อมูลตัวอย่างเริ่มต้น?')){S=seed();save();go('dash')}}
+function go(v){view=v;render()}
+function pick(id){S.sel=id;save();render()}
+function setF(k,v){cur()[k]=v;save()}
+function sel(){return '<label>เลือกผู้เรียน</label><select onchange="pick(this.value)">'+S.students.map(function(s){return '<option value="'+s.id+'"'+(s.id===S.sel?' selected':'')+'>'+esc(s.code)+'</option>'}).join('')+'</select>'}
+function render(){
+var tabs=[['dash','ภาพรวม'],['stu','ข้อมูลผู้เรียน'],['pro','สร้าง Prompt'],['plan','แผนช่วยเหลือ']];
+document.getElementById('nav').innerHTML=tabs.map(function(t){return '<button class="'+(view===t[0]?'on':'')+'" onclick="go(\''+t[0]+'\')">'+t[1]+'</button>'}).join('');
+document.getElementById('main').innerHTML={dash:vDash,stu:vStu,pro:vPro,plan:vPlan}[view]();
+}
+function vDash(){
+var a=S.students,n=function(st){return a.filter(function(s){return s.status===st}).length};
+var rate=a.length?Math.round(n('กลับมามีส่วนร่วมแล้ว')/a.length*100):0;
+var h='<div class="grid g4"><div class="card stat"><b>'+a.length+'</b><span>ผู้เรียนทั้งหมด</span></div><div class="card stat"><b>'+n('กำลังช่วยเหลือ')+'</b><span>กำลังช่วยเหลือ</span></div><div class="card stat"><b>'+n('ติดตามต่อเนื่อง')+'</b><span>ติดตามต่อเนื่อง</span></div><div class="card stat"><b>'+rate+'%</b><span>กลับมามีส่วนร่วมแล้ว</span></div></div>';
+h+='<div class="card"><h2>ความก้าวหน้าตามแผนรายบุคคล</h2><div class="tbl"><table><tr><th>ผู้เรียน</th><th>ปัญหา</th><th>สถานะ</th><th style="min-width:130px">ความก้าวหน้า</th></tr>';
+a.forEach(function(s){h+='<tr onclick="pick(\''+s.id+'\');go(\'plan\')" style="cursor:pointer"><td>'+esc(s.code)+'</td><td>'+esc(s.problemType)+'</td><td><span class="tag'+(s.status==='กลับมามีส่วนร่วมแล้ว'?' k':s.status==='กำลังช่วยเหลือ'?' w':'')+'">'+s.status+'</span></td><td><div class="bar"><i style="width:'+avg(s)+'%"></i></div><small>'+avg(s)+'%</small></td></tr>'});
+h+='</table></div></div><div class="card"><h2>ขั้นตอนการใช้งาน (กดเพื่อไปยังขั้นนั้น)</h2><div class="grid g4">'+[['1','บันทึกข้อมูลผู้เรียน','stu'],['2','สร้างและคัดลอก Prompt ไปใช้กับ AI','pro'],['3','นำผลวิเคราะห์จาก AI มาบันทึก','pro'],['4','จัดทำแผนและติดตามผล','plan']].map(function(x){return '<div class="item" onclick="go(\''+x[2]+'\')"><span class="tag">ขั้นที่ '+x[0]+'</span><br><b>'+x[1]+'</b></div>'}).join('')+'</div></div>';
+return h}
+function vStu(){
+var s=cur(),h='<div class="grid g2"><div><div class="card"><h2>รายชื่อผู้เรียน</h2>';
+S.students.forEach(function(x){h+='<div class="item'+(x.id===s.id?' on':'')+'" onclick="pick(\''+x.id+'\')"><b>'+esc(x.code)+'</b> <span class="tag">'+esc(x.problemType)+'</span><br><small>'+esc(x.status)+'</small></div>'});
+h+='<button class="b" onclick="addStu()">+ เพิ่มผู้เรียนใหม่</button></div></div><div class="card"><h2>ข้อมูลของ '+esc(s.code)+'</h2>';
+h+='<label>รหัสหรือนามแฝง (ไม่ใช้ชื่อจริง)</label><input value="'+esc(s.code)+'" onchange="setF(\'code\',this.value)">';
+h+='<label>ประเภทปัญหา</label><select onchange="setF(\'problemType\',this.value)">'+Object.keys(TYPES).map(function(k){return '<option'+(k===s.problemType?' selected':'')+'>'+k+'</option>'}).join('')+'</select>';
+h+='<label>สถานะการช่วยเหลือ</label><select onchange="setF(\'status\',this.value)">'+STAT.map(function(k){return '<option'+(k===s.status?' selected':'')+'>'+k+'</option>'}).join('')+'</select>';
+h+='<div class="fact"><h3>ข้อเท็จจริง</h3>';
+[['level','ระดับการศึกษา'],['attendance','ประวัติการเข้าเรียน'],['grade','ผลการเรียน'],['work','ภาระการทำงาน'],['family','สภาพครอบครัว']].forEach(function(f){h+='<label>'+f[1]+'</label><input value="'+esc(s[f[0]])+'" onchange="setF(\''+f[0]+'\',this.value)">'});
+h+='</div><div class="obs"><h3>ข้อสังเกตของครู</h3><textarea onchange="setF(\'notes\',this.value)">'+esc(s.notes)+'</textarea></div><p class="sub" style="margin-top:8px">แยกข้อเท็จจริงกับข้อสังเกตของครูไว้คนละส่วน เพื่อให้ AI แยกแยะน้ำหนักข้อมูลได้</p><button class="o" onclick="delStu()">ลบผู้เรียนรายนี้</button></div></div>';
+return h}
+function delStu(){if(S.students.length<2){alert('ต้องมีผู้เรียนอย่างน้อย 1 ราย');return}if(!confirm('ลบผู้เรียนรายนี้?'))return;S.students=S.students.filter(function(x){return x.id!==S.sel});S.sel=S.students[0].id;save();render()}
+function addStu(){var id='s'+Date.now();S.students.push({id:id,code:'ผู้เรียน '+(S.students.length+1),age:'',level:'',status:'กำลังช่วยเหลือ',problemType:'ขาดเรียนต่อเนื่อง',attendance:'',grade:'',work:'',family:'',notes:'',plans:[]});S.sel=id;save();render()}
+function score(s){var f=FIELDS.filter(function(x){return s[x[0]]&&String(s[x[0]]).trim()});return{pct:Math.round(f.length/FIELDS.length*100),miss:FIELDS.filter(function(x){return !(s[x[0]]&&String(s[x[0]]).trim())}).map(function(x){return x[1]})}}
+function pii(s){var t=build(s);return /\d{13}/.test(t)||/\d{2,3}[- ]?\d{3,4}[- ]?\d{4}/.test(t)||/(นาย|นางสาว|นาง|ด\.ช\.|ด\.ญ\.)\s[ก-๙]{2,}/.test(t)}
+function build(s){
+var q=TYPES[s.problemType]||[];
+var L=function(k,v){return '- '+k+': '+(v&&String(v).trim()?v:'ไม่ได้ระบุ')};
+return 'บทบาท: คุณเป็นที่ปรึกษาด้านการศึกษานอกระบบและการส่งเสริมการเรียนรู้ตลอดชีวิต ช่วยครูศูนย์การเรียนรู้วิเคราะห์ปัญหาของผู้เรียนและเสนอแนวทางช่วยเหลือที่ทำได้จริงในบริบทชุมชนไทย\n\nบริบท: ผู้เรียนรหัส "'+s.code+'" อยู่ระหว่างการช่วยเหลือเรื่อง "'+s.problemType+'"\n\nข้อเท็จจริง:\n'+L('ระดับการศึกษา',s.level)+'\n'+L('ประวัติการเข้าเรียน',s.attendance)+'\n'+L('ผลการเรียน',s.grade)+'\n'+L('ภาระการทำงาน',s.work)+'\n'+L('สภาพครอบครัว',s.family)+'\n\nข้อสังเกตของครู (เป็นความเห็น ไม่ใช่ข้อเท็จจริงยืนยัน):\n'+(s.notes||'ไม่ได้ระบุ')+'\n\nประเด็นที่ต้องการให้วิเคราะห์:\n'+q.map(function(x,i){return (i+1)+'. '+x}).join('\n')+'\n\nรูปแบบคำตอบ:\n1) สรุปสถานการณ์ใน 2-3 ประโยค\n2) สาเหตุที่เป็นไปได้ เรียงตามความน่าจะเป็น พร้อมระบุว่าข้อมูลใดยังขาด\n3) แนวทางช่วยเหลือ 3 ข้อ แต่ละข้อระบุกิจกรรม ผู้รับผิดชอบ ระยะเวลา และตัวชี้วัดความสำเร็จ\n4) ข้อควรระวัง\nหมายเหตุ: ใช้เฉพาะข้อมูลที่ให้มา อย่าสันนิษฐานเกินข้อมูล และเสนอเป็นแนวทางให้ครูพิจารณา'}
+function vPro(){
+var s=cur(),sc=score(s);
+var h='<div class="card"><h2>สร้างคำสั่ง (Prompt) สำหรับ AI</h2>'+sel();
+h+='<div class="row" style="margin:10px 0"><span class="tag">ความครบถ้วนของข้อมูล '+sc.pct+'%</span>'+(sc.miss.length?'<small style="color:var(--wa)">ยังไม่ได้กรอก: '+sc.miss.join(', ')+'</small>':'<small style="color:var(--ok)">ข้อมูลครบทุกหัวข้อ</small>')+'</div>';
+h+='<div class="guide" style="margin-bottom:10px"><b>ก่อนนำไปใช้:</b> ตรวจว่าไม่มีชื่อ นามสกุล ที่อยู่ หรือเบอร์โทรของผู้เรียนในข้อความ (ระบบใช้เฉพาะรหัส/นามแฝง)</div>';if(pii(s))h+='<div class="guide" style="margin-bottom:10px;background:var(--wab);color:var(--wa)"><b>พบข้อมูลที่อาจระบุตัวบุคคลได้</b> (เช่น เบอร์โทร คำนำหน้าชื่อ หรือเลขประจำตัว) โปรดแก้ไขที่หน้า "ข้อมูลผู้เรียน" ก่อนคัดลอก</div>';
+h+='<pre id="pt">'+esc(build(s))+'</pre><div class="row" style="margin-top:10px"><button class="b" onclick="cp()">คัดลอก Prompt</button><span id="cpm" class="sub" style="margin:0"></span></div></div>';
+h+='<div class="card"><h2>บันทึกผลวิเคราะห์จาก AI</h2><p class="sub">วางผลที่ได้จาก ChatGPT, Gemini หรืออื่น ๆ เพื่อเก็บไว้ประกอบการทำแผน (ครูเป็นผู้ตรวจสอบก่อนใช้)</p><textarea style="min-height:120px" onchange="setF(\'aiResult\',this.value)" placeholder="วางผลวิเคราะห์ที่นี่">'+esc(s.aiResult||'')+'</textarea><div class="row" style="margin-top:8px"><button class="o" onclick="sampleAI()">ใส่ตัวอย่างผลวิเคราะห์ AI (เพื่อสาธิต)</button><button class="b" onclick="go(\'plan\')">ไปจัดทำแผนช่วยเหลือ</button></div></div>';
+return h}
+function cp(){var t=document.getElementById('pt').innerText,m=document.getElementById('cpm');
+function ok(){m.textContent='คัดลอกแล้ว นำไปวางในแพลตฟอร์ม AI ได้เลย'}
+function fb(){var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');ok()}catch(e){m.textContent='คัดลอกไม่สำเร็จ โปรดเลือกข้อความแล้วคัดลอกเอง'}document.body.removeChild(a)}
+try{navigator.clipboard.writeText(t).then(ok,fb)}catch(e){fb()}}
+function vPlan(){
+var s=cur(),h='<div class="card"><h2>แผนช่วยเหลือรายบุคคล</h2>'+sel();
+h+='<div style="margin-top:10px"><button class="o" onclick="window.print()">พิมพ์แผนช่วยเหลือ</button></div>';if(s.aiResult)h+='<details style="margin-top:10px"><summary>ดูผลวิเคราะห์ AI ที่บันทึกไว้</summary><pre>'+esc(s.aiResult)+'</pre></details>';
+h+='</div>';
+s.plans.forEach(function(p,i){h+='<div class="card"><div class="row" style="justify-content:space-between"><b>แผนที่ '+(i+1)+': '+esc(p.problem)+'</b><button class="o" onclick="delPlan('+i+')">ลบ</button></div><p class="sub">สาเหตุ: '+esc(p.cause)+' | เป้าหมาย: '+esc(p.goal)+'<br>กิจกรรม: '+esc(p.act)+' | ผู้รับผิดชอบ: '+esc(p.owner)+' | ระยะเวลา: '+esc(p.period)+'<br>ตัวชี้วัด: '+esc(p.kpi)+'</p><label>ความก้าวหน้า: <span id="pv'+i+'">'+p.progress+'</span>%</label><input type="range" min="0" max="100" step="5" value="'+p.progress+'" oninput="document.getElementById(\'pv'+i+'\').textContent=this.value" onchange="setProg('+i+',this.value)"></div>'});
+h+='<div class="card"><h2>เพิ่มแผนใหม่</h2><div class="grid g2"><div><label>สภาพปัญหา</label><input id="f1"><label>สาเหตุหรือปัจจัยที่เกี่ยวข้อง</label><input id="f2"><label>เป้าหมายการช่วยเหลือ</label><input id="f3"></div><div><label>กิจกรรมหรือวิธีดำเนินการ</label><input id="f4"><label>ผู้รับผิดชอบ</label><input id="f5"><label>ระยะเวลา</label><input id="f6"><label>ตัวชี้วัดความสำเร็จ</label><input id="f7"></div></div><div class="row" style="margin-top:10px"><button class="b" onclick="addPlan()">บันทึกแผน</button><button class="o" onclick="fillEx()">เติมข้อมูลตัวอย่าง</button></div></div>';
+return h}
+function addPlan(){var g=function(i){return document.getElementById('f'+i).value.trim()};
+if(!g(1)||!g(3)){alert('กรุณากรอกอย่างน้อย สภาพปัญหา และเป้าหมาย');return}
+cur().plans.push({problem:g(1),cause:g(2),goal:g(3),act:g(4),owner:g(5),period:g(6),kpi:g(7),progress:0});save();render()}
+function sampleAI(){var s=cur();s.aiResult='[ตัวอย่างผลวิเคราะห์เพื่อการสาธิต]\n1) สรุปสถานการณ์: '+s.code+' มีปัญหาด้าน "'+s.problemType+'" โดยมีปัจจัยด้านภาระและบริบทครอบครัวเกี่ยวข้อง\n2) สาเหตุที่เป็นไปได้: (1) ภาระงานหรือครอบครัวชนกับเวลาเรียน (2) ขาดช่องทางติดต่อที่สม่ำเสมอ ข้อมูลที่ยังขาด: เวลาว่างที่แน่ชัดของผู้เรียน\n3) แนวทางช่วยเหลือ: ก) พูดคุยรายบุคคลเพื่อสอบถามความต้องการ (ครูประจำกลุ่ม, 2 สัปดาห์, ได้ข้อมูลครบ) ข) จัดตารางเรียนยืดหยุ่น (1 เดือน, เข้าเรียนตามนัด) ค) ติดตามผลทุกสัปดาห์\n4) ข้อควรระวัง: ครูควรตรวจสอบข้อมูลกับผู้เรียนก่อนนำไปใช้';save();render()}
+function fillEx(){var v=['ขาดเรียนต่อเนื่อง','ต้องทำงานในช่วงเวลาเรียน','กลับมาเรียนอย่างน้อยเดือนละ 3 ครั้ง','พูดคุยรายบุคคลและจัดกลุ่มเรียนวันหยุด','ครูประจำกลุ่ม','3 เดือน','เข้าเรียนไม่น้อยกว่า 70%'];v.forEach(function(x,i){document.getElementById('f'+(i+1)).value=x})}
+function delPlan(i){cur().plans.splice(i,1);save();render()}
+function setProg(i,v){cur().plans[i].progress=Number(v);save()}
+render();
+</script>
+</body>
+</html>
